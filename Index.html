@@ -514,6 +514,77 @@
         </section>
 
 
+
+        <!-- TOOLKIT / SKILLS CYLINDER -->
+    <section id="toolkit" class="toolkit-section">
+      <div class="toolkit-inner">
+        <div class="section-heading reveal">
+          <span class="eyebrow">TOOLKIT</span>
+          <h2 class="section-title">What I've <em>Mastered.</em></h2>
+        </div>
+
+        <div class="cylinder-wrap" aria-label="Rotating skills cylinder">
+          <div class="cylinder" id="skillsCylinder">
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">HTML</span>
+              <span class="cyl-pop">Semantic, accessible markup</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">CSS</span>
+              <span class="cyl-pop">Animations, grids & custom themes</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">JavaScript</span>
+              <span class="cyl-pop">Vanilla JS & DOM interaction</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">Python</span>
+              <span class="cyl-pop">Automation scripts & APIs</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">Supabase</span>
+              <span class="cyl-pop">Databases, auth & real-time data</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">JSON</span>
+              <span class="cyl-pop">Structured data & API payloads</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">Front End Web Dev</span>
+              <span class="cyl-pop">Responsive, fast interfaces</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">AI Automation Bots</span>
+              <span class="cyl-pop">WhatsApp & workflow bots</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">Hermes
+                <img src="assets/hermes.png" alt="" onerror="this.remove()">
+              </span>
+              <span class="cyl-pop">Agent orchestration tooling</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">OpenCode
+                <img src="assets/opencode.png" alt="" onerror="this.remove()">
+              </span>
+              <span class="cyl-pop">AI-assisted development</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">Remotion
+                <img src="assets/remotion.png" alt="" onerror="this.remove()">
+              </span>
+              <span class="cyl-pop">Programmatic video creation</span>
+            </button>
+            <button class="cyl-item" type="button">
+              <span class="cyl-name">Admin Panels</span>
+              <span class="cyl-pop">Custom dashboards & CMS tools</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
         <!-- =====================================================
              WORK
         ====================================================== -->
@@ -872,6 +943,68 @@
         document.getElementById('detail-overlay').addEventListener('click', (e) => {
             if (e.target === e.currentTarget) closeDetail();
         });
+    </script>
+    <script>
+      // ===== Skills Cylinder: auto-rotate on reveal, pause + pop on hover =====
+      (() => {
+        const cyl = document.getElementById('skillsCylinder');
+        if (!cyl) return;
+
+        const items = [...cyl.querySelectorAll('.cyl-item')];
+        const N = items.length;
+        let angle = 0, last = null, running = false, paused = false;
+        let radius = 0;
+
+        function layout() {
+          // compute radius from item width so faces never overlap
+          const w = items[0].offsetWidth || 180;
+          radius = Math.round((w / 2) / Math.tan(Math.PI / N)) + 30;
+          cyl.style.setProperty('--radius', radius + 'px');
+          items.forEach((el, i) => {
+            el.style.transform = `rotateX(${(360 / N) * i}deg) translateZ(${radius}px)`;
+          });
+        }
+
+        function tick(t) {
+          if (!running) return;
+          if (last !== null && !paused) {
+            angle += (t - last) * 0.0072; // ~50s per revolution
+          }
+          last = t;
+          cyl.style.transform = `translateZ(-${radius}px) rotateX(${angle}deg)`;
+          requestAnimationFrame(tick);
+        }
+
+        function start() {
+          if (running) return;
+          running = true; last = null;
+          requestAnimationFrame(tick);
+        }
+
+        layout();
+        window.addEventListener('resize', layout);
+
+        // Auto-rotation begins when cylinder is revealed
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(e => { if (e.isIntersecting) { start(); io.disconnect(); } });
+        }, { threshold: 0.25 });
+        io.observe(cyl);
+
+        // Pause on hover / focus over any face
+        items.forEach(el => {
+          el.addEventListener('mouseenter', () => paused = true);
+          el.addEventListener('mouseleave', () => paused = false);
+          el.addEventListener('focus',     () => paused = true);
+          el.addEventListener('blur',      () => paused = false);
+        });
+        cyl.addEventListener('mouseenter', () => paused = true);
+        cyl.addEventListener('mouseleave', () => paused = false);
+
+        // Reduced motion: static wrapped chips instead of spinning
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          cyl.classList.add('no-spin');
+        }
+      })();
     </script>
 
 </body>
