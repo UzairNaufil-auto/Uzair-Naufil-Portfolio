@@ -2332,3 +2332,240 @@ main {
     }
 
 }
+
+/* ============================================================
+   TOOLKIT — 3D SKILLS CYLINDER
+============================================================ */
+
+.toolkit {
+    padding-bottom: 60px;
+}
+
+.toolkit-head {
+    margin-bottom: 40px;
+}
+
+.toolkit-head h2 {
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--cream);
+}
+
+.toolkit-head h2 em {
+    font-style: italic;
+    color: var(--gold);
+}
+
+
+/* Stage: perspective viewport for the rotating ring */
+
+.cylinder-stage {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 380px;
+
+    perspective: 1400px;
+
+    overflow: hidden;
+
+    /* fade cylinder faces at top/bottom edges of the stage */
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 18%,
+        black 82%,
+        transparent 100%
+    );
+
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 18%,
+        black 82%,
+        transparent 100%
+    );
+}
+
+
+/* The ring itself — rotated by JS via requestAnimationFrame */
+
+.cylinder-ring {
+    position: relative;
+
+    width: 260px;
+    height: 90px;
+
+    transform-style: preserve-3d;
+
+    will-change: transform;
+}
+
+
+/* Individual skill faces */
+
+.cyl-item {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 14px 22px;
+
+    background: var(--brown-dark);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    cursor: pointer;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    transition:
+        background 0.35s var(--ease),
+        border-color 0.35s var(--ease),
+        box-shadow 0.35s var(--ease),
+        scale 0.35s var(--ease);
+}
+
+.cyl-item:hover,
+.cyl-item:focus-visible {
+    background: var(--brown-light);
+    border-color: var(--gold);
+
+    box-shadow:
+        0 0 0 1px rgba(177, 138, 74, 0.25),
+        0 18px 50px rgba(0, 0, 0, 0.55);
+
+    scale: 1.08;
+}
+
+.cyl-img {
+    width: 34px;
+    height: 34px;
+
+    object-fit: contain;
+
+    filter: sepia(0.35) saturate(1.2) brightness(0.95);
+}
+
+.cyl-name {
+    font-family: var(--sans);
+
+    font-size: 11px;
+
+    letter-spacing: 0.2em;
+
+    color: var(--cream);
+
+    text-align: center;
+}
+
+/* Popup description — hidden until hover/focus */
+
+.cyl-pop {
+    font-family: var(--sans);
+
+    font-size: 9px;
+
+    letter-spacing: 0.12em;
+
+    color: var(--gold-muted);
+
+    text-align: center;
+
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+
+    transform: translateY(6px);
+
+    transition:
+        max-height 0.35s var(--ease),
+        opacity 0.35s var(--ease),
+        transform 0.35s var(--ease);
+}
+
+.cyl-item:hover .cyl-pop,
+.cyl-item:focus-visible .cyl-pop {
+    max-height: 40px;
+    opacity: 1;
+
+    transform: translateY(0);
+}
+
+
+/* Toolkit responsive */
+
+@media (max-width: 700px) {
+
+    .cylinder-stage {
+        height: 320px;
+
+        perspective: 900px;
+    }
+
+    .cylinder-ring {
+        width: 200px;
+        height: 84px;
+    }
+
+    .cyl-item {
+        padding: 12px 14px;
+    }
+
+    .cyl-name {
+        font-size: 10px;
+
+        letter-spacing: 0.16em;
+    }
+
+}
+
+
+/* Reduced motion: freeze the cylinder into a readable arc */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cylinder-stage {
+        height: auto;
+
+        overflow: visible;
+
+        mask-image: none;
+        -webkit-mask-image: none;
+    }
+
+    .cylinder-ring {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+
+        width: 100%;
+        height: auto;
+
+        gap: 12px;
+
+        transform: none !important;
+        transform-style: flat;
+    }
+
+    .cyl-item {
+        position: relative;
+
+        width: auto;
+        height: auto;
+
+        transform: none !important;
+    }
+
+}

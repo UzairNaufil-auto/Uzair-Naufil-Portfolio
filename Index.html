@@ -515,6 +515,121 @@
 
 
         <!-- =====================================================
+             TOOLKIT (3D SKILLS CYLINDER)
+        ====================================================== -->
+
+        <section
+            class="toolkit section"
+            id="toolkit"
+        >
+
+            <div class="toolkit-head reveal">
+
+                <p class="eyebrow">
+                    TOOLKIT
+                </p>
+
+                <h2>
+                    WHAT I'VE
+                    <em>MASTERED.</em>
+                </h2>
+
+            </div>
+
+
+            <div class="cylinder-stage" id="cylinder-stage">
+
+                <div class="cylinder-ring" id="cylinder-ring">
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">HTML</span>
+                        <span class="cyl-pop">Semantic markup &amp; structure</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">CSS</span>
+                        <span class="cyl-pop">Motion, layout &amp; design systems</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">JAVASCRIPT</span>
+                        <span class="cyl-pop">Interactive logic &amp; APIs</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">PYTHON</span>
+                        <span class="cyl-pop">Automation scripts &amp; data glue</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">SUPABASE</span>
+                        <span class="cyl-pop">Database, auth &amp; realtime backend</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">JSON</span>
+                        <span class="cyl-pop">Structured data &amp; integrations</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">FRONTEND WEB DEV</span>
+                        <span class="cyl-pop">Pixel-perfect, responsive interfaces</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">AI AUTOMATION BOTS</span>
+                        <span class="cyl-pop">Agents that run your operations</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <img
+                            class="cyl-img"
+                            src="assets/hermes.png"
+                            alt=""
+                            loading="lazy"
+                            onerror="this.remove()"
+                        >
+                        <span class="cyl-name">HERMES</span>
+                        <span class="cyl-pop">Workflow orchestration</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <img
+                            class="cyl-img"
+                            src="assets/opencode.png"
+                            alt=""
+                            loading="lazy"
+                            onerror="this.remove()"
+                        >
+                        <span class="cyl-name">OPENCODE</span>
+                        <span class="cyl-pop">AI-assisted development</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <img
+                            class="cyl-img"
+                            src="assets/remotion.png"
+                            alt=""
+                            loading="lazy"
+                            onerror="this.remove()"
+                        >
+                        <span class="cyl-name">REMOTION</span>
+                        <span class="cyl-pop">Programmatic video creation</span>
+                    </button>
+
+                    <button class="cyl-item" type="button">
+                        <span class="cyl-name">ADMIN PANELS</span>
+                        <span class="cyl-pop">Custom dashboards &amp; control planes</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
              WORK
         ====================================================== -->
 
@@ -874,4 +989,83 @@
         });
     </script>
 
+
+    <script>
+        /* =====================================================
+           TOOLKIT CYLINDER — auto-rotate on reveal, pause on hover
+        ====================================================== */
+        (function () {
+
+            const stage = document.getElementById('cylinder-stage');
+            const ring  = document.getElementById('cylinder-ring');
+
+            if (!stage || !ring) return;
+
+            const items = Array.from(ring.children);
+            const n     = items.length;
+            const step  = 360 / n;
+
+            // radius so faces don't overlap: r = (itemWidth/2) / tan(180/n)
+            function setRadius() {
+                const w = items[0].offsetWidth || 240;
+                const r = Math.round((w / 2) / Math.tan(Math.PI / n));
+                items.forEach((el, i) => {
+                    el.style.transform =
+                        `rotateY(${i * step}deg) translateZ(${r}px)`;
+                });
+                ring.style.setProperty('--radius', r + 'px');
+            }
+
+            setRadius();
+            window.addEventListener('resize', setRadius);
+
+            let angle   = 0;
+            let running = false;
+            let paused  = false;
+            let last    = 0;
+
+            function tick(now) {
+                if (!running) return;
+                const dt = now - last;
+                last = now;
+                if (!paused) {
+                    angle = (angle + dt * 0.02) % 360; // ~50s per revolution
+                    ring.style.transform = `rotateY(${-angle}deg)`;
+                }
+                requestAnimationFrame(tick);
+            }
+
+            function start() {
+                if (running) return;
+                running = true;
+                last = performance.now();
+                requestAnimationFrame(tick);
+            }
+
+            // Start spinning only once the cylinder is revealed in view
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            start();
+                            io.disconnect();
+                        }
+                    });
+                }, { threshold: 0.25 });
+
+                io.observe(stage);
+            } else {
+                start();
+            }
+
+            // Pause while hovered / focused
+            stage.addEventListener('mouseenter', () => { paused = true;  });
+            stage.addEventListener('mouseleave', () => { paused = false; });
+            stage.addEventListener('focusin',    () => { paused = true;  });
+            stage.addEventListener('focusout',   () => { paused = false; });
+
+        })();
+    </script>
+
 </body>
+</html>
